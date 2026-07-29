@@ -33,7 +33,27 @@ export class PeerConnectionManager {
           { urls: 'stun:stun2.l.google.com:19302' },
           { urls: 'stun:stun3.l.google.com:19302' },
           { urls: 'stun:stun4.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' }
+          { urls: 'stun:global.stun.twilio.com:3478' },
+          // TURN servers: needed when two people are on different
+          // networks/NATs and can't connect directly (this is what was
+          // causing "only see myself"). Free test credentials from
+          // Open Relay Project — fine to test with, but rate-limited/shared,
+          // so swap in your own TURN credentials before real users rely on it.
+          {
+            urls: 'turn:relay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject',
+          },
+          {
+            urls: 'turn:relay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject',
+          },
+          {
+            urls: 'turn:relay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject',
+          },
         ],
         sdpSemantics: 'unified-plan'
       }
