@@ -181,6 +181,33 @@ export class PeerConnectionManager {
     this.onStreamCallback = callback;
   }
 
+  /**
+   * Replaces the outgoing video track on every active call (e.g. switching
+   * between camera and screen share) without tearing down the connection.
+   * Also updates localStream so future calls (peers who join later) get
+   * the current track too.
+   */
+  public replaceVideoTrack(newTrack: MediaStreamTrack) {
+    this.calls.forEach((call) => {
+      const sender = call.peerConnection
+        ?.getSenders()
+        .find((s) => s.track && s.track.kind === 'video');
+      if (sender) {
+        sender.replaceTrack(newTrack).catch((err) => {
+          console.warn('Failed to replace track for peer', call.peer, err);
+        });
+      }
+    });
+
+    if (this.localStream) {
+      const oldVideoTrack = this.localStream.getVideoTracks()[0];
+      if (oldVideoTrack) {
+        this.localStream.removeTrack(oldVideoTrack);
+      }
+      this.localStream.addTrack(newTrack);
+    }
+  }
+
   public onUserLeft(callback: (peerId: string) => void) {
     this.onUserLeftCallback = callback;
   }

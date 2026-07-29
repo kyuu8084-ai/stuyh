@@ -627,12 +627,11 @@ const StudyRoom: React.FC<StudyRoomProps> = ({ roomId, onLeave, onJoinRoom, lang
           userVideoRef.current.srcObject = streamRef.current;
         }
         screenTrackRef.current = null;
-        
-        // Re-call everyone with the camera stream
-        if (peerManagerRef.current) {
-           // A real app would use replaceTrack on existing calls, but for simplicity here
-           // we could just restart the peer manager or iterate calls
-           // peerManagerRef.current.replaceTrack(streamRef.current.getVideoTracks()[0]);
+
+        // Switch everyone back to the camera track
+        const cameraTrack = streamRef.current?.getVideoTracks()[0];
+        if (peerManagerRef.current && cameraTrack) {
+          peerManagerRef.current.replaceVideoTrack(cameraTrack);
         }
       }
       setIsScreenSharing(false);
@@ -656,10 +655,12 @@ const StudyRoom: React.FC<StudyRoomProps> = ({ roomId, onLeave, onJoinRoom, lang
       }
       
       setIsScreenSharing(true);
-      
-      // Update peers
-      // A real app would use replaceTrack on existing calls
-      
+
+      // Send the screen track to everyone already in the call
+      if (peerManagerRef.current) {
+        peerManagerRef.current.replaceVideoTrack(screenTrack);
+      }
+
     } catch (e) {
       console.warn("Screen share cancelled", e);
     }
