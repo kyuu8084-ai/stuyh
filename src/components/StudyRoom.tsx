@@ -131,9 +131,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
 
 const AMBIENT_SOUNDS = [
   { id: 'none', name: { en: 'None', vi: 'Tắt nhạc' }, icon: VolumeX, url: null },
-  { id: 'rain', name: { en: 'Rain', vi: 'Tiếng mưa' }, icon: CloudRain, url: 'https://actions.google.com/sounds/v1/weather/rain_heavy_loud.ogg' },
-  { id: 'forest', name: { en: 'Forest', vi: 'Khu rừng' }, icon: TreePine, url: 'https://actions.google.com/sounds/v1/ambiences/outdoor_summer_ambience.ogg' },
-  { id: 'cafe', name: { en: 'Cafe', vi: 'Quán cà phê' }, icon: Coffee, url: 'https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg' },
+  { id: 'rain', name: { en: 'Rain', vi: 'Tiếng mưa' }, icon: CloudRain, url: '/sounds/rain.mp3' },
+  { id: 'forest', name: { en: 'Forest', vi: 'Khu rừng' }, icon: TreePine, url: '/sounds/forest.mp3' },
+  { id: 'cafe', name: { en: 'Cafe', vi: 'Quán cà phê' }, icon: Coffee, url: '/sounds/cafe.mp3' },
   { id: 'lofi', name: { en: 'Lofi Chill', vi: 'Lofi thư giãn' }, icon: Wind, url: 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3' },
 ];
 
@@ -301,6 +301,12 @@ const StudyRoom: React.FC<StudyRoomProps> = ({ roomId, onLeave, onJoinRoom, lang
     audioRef.current.volume = ambienceVolume;
     audioRef.current.play().catch(e => {
       console.warn("Ambience play failed:", e);
+      addNotification(
+        language === 'vi'
+          ? `Không phát được âm thanh "${soundObj.name.vi}"`
+          : `Could not play "${soundObj.name.en}" sound`,
+        'info'
+      );
     });
   };
 
