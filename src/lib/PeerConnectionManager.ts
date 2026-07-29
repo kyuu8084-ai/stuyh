@@ -184,18 +184,33 @@ export class PeerConnectionManager {
   /**
    * Replaces the outgoing video track on every active call (e.g. switching
    * between camera and screen share) without tearing down the connection.
+   * If a call has no video sender yet (e.g. camera permission was never
+   * granted), adds the track instead, which triggers WebRTC renegotiation.
    * Also updates localStream so future calls (peers who join later) get
    * the current track too.
    */
   public replaceVideoTrack(newTrack: MediaStreamTrack) {
     this.calls.forEach((call) => {
-      const sender = call.peerConnection
-        ?.getSenders()
-        .find((s) => s.track && s.track.kind === 'video');
+      const pc = call.peerConnection;
+      if (!pc) {
+        console.warn('No peerConnection yet for', call.peer, '- track not sent');
+        return;
+      }
+
+      const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+
       if (sender) {
+        console.log('Replacing existing video track for', call.peer);
         sender.replaceTrack(newTrack).catch((err) => {
           console.warn('Failed to replace track for peer', call.peer, err);
         });
+      } else {
+        console.log('No existing video sender for', call.peer, '- adding track instead');
+        try {
+          pc.addTrack(newTrack, this.localStream ?? new MediaStream([newTrack]));
+        } catch (err) {
+          console.warn('Failed to add track for peer', call.peer, err);
+        }
       }
     });
 
